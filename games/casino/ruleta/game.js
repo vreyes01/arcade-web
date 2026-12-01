@@ -1,4 +1,4 @@
-import { THREE, createStage, runLoop, mat, canvasTexture } from '../../../js/core/three-kit.js?v=10';
+import { THREE, createStage, runLoop, mat, canvasTexture, grain } from '../../../js/core/three-kit.js?v=11';
 
 UI.header('Ruleta 3D');
 const { rand, chipPicker, BetBoard } = Casino;
@@ -69,7 +69,9 @@ spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = 
 scene.add(spot, spot.target);
 
 // Tapete
-const felt = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), mat(0x0f5a34, { roughness: 1 }));
+const feltTex = canvasTexture(256, 256, (g, w, h) => { g.fillStyle = '#0f5a34'; g.fillRect(0, 0, w, h); grain(g, w, h, 0.09); });
+feltTex.wrapS = feltTex.wrapT = THREE.RepeatWrapping; feltTex.repeat.set(10, 7);
+const felt = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), mat(0xffffff, { map: feltTex, roughness: 1 }));
 felt.rotation.x = -Math.PI / 2; felt.position.y = -0.25; felt.receiveShadow = true;
 scene.add(felt);
 

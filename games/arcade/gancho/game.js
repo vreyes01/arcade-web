@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { enhance } from '../../../js/core/three-kit.js?v=10';
+import { enhance } from '../../../js/core/three-kit.js?v=11';
 
 UI.header('Máquina de Gancho 3D');
 
@@ -336,7 +336,7 @@ function spawnPrize(x, y, z, type = pickType()) {
     type, r: type.r, mesh,
     pos: new THREE.Vector3(x, y, z),
     v: new THREE.Vector3(),
-    held: false, done: false
+    held: false, done: false, squash: 0, squashV: 0
   };
   // Mirando más o menos hacia el frente
   mesh.quaternion.setFromEuler(new THREE.Euler((Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 0.6));
@@ -369,8 +369,10 @@ function physStep(dt) {
     p.pos.addScaledVector(p.v, dt);
     if (!inChute(p) && p.pos.y < p.r) {
       p.pos.y = p.r;
+      if (p.v.y < -0.6) p.squashV -= p.v.y * 1.6;     // golpe: se aplasta como un peluche
       if (p.v.y < 0) p.v.y *= -0.12;
       p.v.x *= 0.9; p.v.z *= 0.9;
+      p.support = true;
     }
     if (p.pos.x < X0 + p.r) { p.pos.x = X0 + p.r; p.v.x = Math.abs(p.v.x) * 0.3; }
     if (p.pos.x > X1 - p.r) { p.pos.x = X1 - p.r; p.v.x = -Math.abs(p.v.x) * 0.3; }
@@ -400,13 +402,28 @@ function physStep(dt) {
           const imp = -1.1 * vn;
           a.v.x -= nx * imp * wa; a.v.y -= ny * imp * wa; a.v.z -= nz * imp * wa;
           b.v.x += nx * imp * wb; b.v.y += ny * imp * wb; b.v.z += nz * imp * wb;
+          // Fricción entre peluches: igualan parte de su velocidad tangencial (montones más estables)
+          const rx = b.v.x - a.v.x - nx * (vn + imp), ry = b.v.y - a.v.y - ny * (vn + imp), rz = b.v.z - a.v.z - nz * (vn + imp);
+          const f = 0.18;
+          a.v.x += rx * f * wa; a.v.y += ry * f * wa; a.v.z += rz * f * wa;
+          b.v.x -= rx * f * wb; b.v.y -= ry * f * wb; b.v.z -= rz * f * wb;
+          if (vn < -0.8) { a.squashV += -vn * 0.6 * wa; b.squashV += -vn * 0.6 * wb; }
+          if (ny > 0.5) b.support = true; else if (ny < -0.5) a.support = true;
         }
       }
     }
   }
   for (const p of prizes) {
+    // Muelle de aplastamiento (se recupera con un pequeño rebote)
+    p.squashV += (-p.squash * 220 - p.squashV * 14) * dt;
+    p.squash = Math.max(-0.12, Math.min(0.28, p.squash + p.squashV * dt));
+    const sq = p.squash, k = p.type.scale || 1;
+    p.mesh.scale.set(k * (1 + sq * 0.45), k * (1 - sq), k * (1 + sq * 0.45));
     if (p.held) continue;
     p.v.multiplyScalar(0.995);
+    // Reposo: si apenas se mueve sobre un apoyo, se detiene (sin temblores)
+    if (p.support && p.v.lengthSq() < 0.0009) p.v.set(0, 0, 0);
+    p.support = false;
     // Rodar visualmente según la velocidad horizontal
     const sp = Math.hypot(p.v.x, p.v.z);
     if (sp > 0.08) {

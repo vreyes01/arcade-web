@@ -11,7 +11,7 @@ Sitio web estático con **33 juegos**: casino (solo fichas virtuales), juegos de
 | **Ruleta 3D** | Rueda europea animada y tapete completo (números, docenas, columnas y apuestas 1:1) |
 | Blackjack 21 | 6 barajas; se puede doblar y dividir; el blackjack paga 3:2 |
 | Video Póker | «Jotas o mejor» con escalera real 800x |
-| **Dados 3D** | Pase / No pase, campo, cualquier 7 y craps, con dados en 3D |
+| **Dados 3D** | Pase / No pase, campo, cualquier 7 y craps, con dados de física real |
 | Baccarat | Reglas clásicas de la tercera carta |
 | Rueda de la Fortuna | 54 casillas, multiplicadores de 1 a 40 |
 | Keno | 80 números, hasta 10 elegidos, tabla de premios equilibrada (~90 %) |
@@ -83,7 +83,7 @@ python -m http.server 8000
 # luego abre http://localhost:8000
 ```
 
-Los juegos 3D cargan Three.js desde jsDelivr, así que necesitan conexión a internet. Tienen brillo neón (bloom selectivo), reflejos, chispas y textos flotantes en 3D, sacudida de cámara y cámaras que siguen la acción. En equipos lentos el brillo se desactiva solo; también se puede quitar añadiendo `?low` a la URL.
+Los juegos 3D cargan Three.js desde jsDelivr, así que necesitan conexión a internet. Tienen brillo neón (bloom selectivo), suavizado MSAA, reflejos, chispas y textos flotantes en 3D, sacudida de cámara y cámaras que siguen la acción. Los dados usan física real de sólido rígido (el resultado es la cara que queda arriba). La resolución se adapta sola al rendimiento del equipo y, si aun así va lento, el brillo se desactiva; también se puede quitar añadiendo `?low` a la URL.
 
 ## Publicar en GitHub Pages
 

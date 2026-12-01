@@ -1,4 +1,4 @@
-import { THREE, createStage, runLoop, fixedStepper, mat, neon, addBox, textTexture } from '../../../js/core/three-kit.js?v=10';
+import { THREE, createStage, runLoop, fixedStepper, mat, neon, addBox, textTexture } from '../../../js/core/three-kit.js?v=11';
 
 UI.header('Empujamonedas 3D');
 
@@ -71,6 +71,9 @@ const tokenGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.05, 32);
 const gemGeo = new THREE.OctahedronGeometry(0.11);
 const items = [];   // { mesh, x, z, y, vy, r, kind, state: 'drop'|'table'|'fall', rx, rz }
 
+// Rejilla espacial: cada pieza solo se compara con las de su celda y las vecinas.
+const CELL = 0.27, grid = new Map();
+let nextId = 0;
 function addItem(kind, x, z, y = COIN_T / 2, state = 'table') {
   let mesh, r;
   if (kind === 'coin') { mesh = new THREE.Mesh(coinGeo, coinMat); r = COIN_R; }
@@ -83,7 +86,7 @@ function addItem(kind, x, z, y = COIN_T / 2, state = 'table') {
   mesh.castShadow = true; mesh.receiveShadow = true;
   mesh.rotation.y = Math.random() * Math.PI;
   scene.add(mesh);
-  const it = { mesh, kind, r, x, z, y, vy: 0, vz: 0, state, rx: 0, rz: 0, lift: Math.random() * 0.004 };
+  const it = { id: nextId++, mesh, kind, r, x, z, y, px: x, pz: z, vy: 0, vz: 0, state, rx: 0, rz: 0, tilt: 0, lift: Math.random() * 0.004 };
   items.push(it);
   return it;
 }
@@ -92,7 +95,7 @@ function addItem(kind, x, z, y = COIN_T / 2, state = 'table') {
 for (let i = 0; i < 62; i++) addItem('coin', (Math.random() * 2 - 1) * (PX - 0.12), ZP_MAX + 0.15 + Math.random() * (EDGE - ZP_MAX - 0.3));
 addItem('green', -0.3, 0.55); addItem('blue', 0.35, 0.3); addItem('gem', 0.05, 0.1);
 for (let i = 0; i < 200; i++) solve();
-for (const it of items) it.z = Math.min(it.z, EDGE - 0.03);   // nada cae gratis al cargar
+for (const it of items) { it.z = Math.min(it.z, EDGE - 0.03); it.px = it.x; it.pz = it.z; }   // nada cae gratis al cargar
 
 // ---------- Simulación 2D sobre la plataforma ----------
 function constrain(it) {
@@ -104,19 +107,30 @@ function solve() {
   const table = items.filter(i => i.state === 'table');
   for (const it of table) constrain(it);
   for (let iter = 0; iter < 4; iter++) {
-    for (let i = 0; i < table.length; i++) {
-      const a = table[i];
-      for (let j = i + 1; j < table.length; j++) {
-        const b = table[j];
-        const dx = b.x - a.x, dz = b.z - a.z;
-        const min = a.r + b.r;
-        const d2 = dx * dx + dz * dz;
-        if (d2 >= min * min) continue;
-        const d = Math.sqrt(d2) || 1e-4;
-        const push = (min - d) / 2;
-        const nx = d2 ? dx / d : 1, nz = d2 ? dz / d : 0;
-        a.x -= nx * push; a.z -= nz * push;
-        b.x += nx * push; b.z += nz * push;
+    grid.clear();
+    for (const it of table) {
+      const key = ((it.x / CELL + 50) | 0) * 1000 + ((it.z / CELL + 50) | 0);
+      let cell = grid.get(key);
+      if (!cell) grid.set(key, cell = []);
+      cell.push(it);
+    }
+    for (const a of table) {
+      const cx = (a.x / CELL + 50) | 0, cz = (a.z / CELL + 50) | 0;
+      for (let ix = cx - 1; ix <= cx + 1; ix++) for (let iz = cz - 1; iz <= cz + 1; iz++) {
+        const cell = grid.get(ix * 1000 + iz);
+        if (!cell) continue;
+        for (const b of cell) {
+          if (b === a || b.id < a.id) continue;
+          const dx = b.x - a.x, dz = b.z - a.z;
+          const min = a.r + b.r;
+          const d2 = dx * dx + dz * dz;
+          if (d2 >= min * min) continue;
+          const d = Math.sqrt(d2) || 1e-4;
+          const push = (min - d) / 2;
+          const nx = d2 ? dx / d : 1, nz = d2 ? dz / d : 0;
+          a.x -= nx * push; a.z -= nz * push;
+          b.x += nx * push; b.z += nz * push;
+        }
       }
     }
     for (const it of table) constrain(it);
@@ -200,17 +214,31 @@ function physics(dt) {
       // Cae sobre el empujador si está encima de él
       const floorY = it.z < zp ? 0.22 + COIN_T / 2 : COIN_T / 2;
       if (it.y <= floorY) {
-        if (it.z < zp) { it.z = zp + it.r; }   // resbala hacia delante del empujador
-        it.y = COIN_T / 2; it.state = 'table'; it.vy = 0;
-        it.mesh.rotation.x = 0;
-        Sfx.play('tick');
+        if (it.vy < -1.2 && it.z >= zp) {
+          // Rebote corto al caer sobre la plataforma
+          it.y = floorY; it.vy *= -0.28; it.rx *= 0.4;
+          Sfx.play('tick');
+        } else {
+          if (it.z < zp) { it.z = zp + it.r; }   // resbala hacia delante del empujador
+          it.y = COIN_T / 2; it.state = 'table'; it.vy = 0;
+          it.px = it.x - (Math.random() - 0.5) * 0.004; it.pz = it.z - 0.006;   // conserva algo de impulso
+          it.mesh.rotation.x = 0;
+        }
       }
     } else if (it.state === 'table') {
-      if (it.z > EDGE) { it.state = 'fall'; it.vz = 0.5; it.rx = 3 + Math.random() * 3; }
+      // Inercia con rozamiento (integración de Verlet)
+      const vx = (it.x - it.px) * 0.5, vz = (it.z - it.pz) * 0.5;
+      it.px = it.x; it.pz = it.z;
+      it.x += vx; it.z += vz;
+      // Al asomar por el borde, la moneda empieza a bascular
+      const over = (it.z - (EDGE - it.r)) / (2 * it.r);
+      it.tilt = over > 0 ? Math.min(0.9, over * over * 1.4) : 0;
+      if (it.z > EDGE) { it.state = 'fall'; it.vz = Math.max(0.35, vz * 60); it.vy = 0; it.rx = 2 + it.tilt * 4; it.mesh.rotation.x = it.tilt; }
     } else if (it.state === 'fall') {
       it.vy -= 9.8 * dt;
       it.y += it.vy * dt;
       it.z += it.vz * dt;
+      it.rx += 9 * dt;                       // el par del peso la hace volcar cada vez más rápido
       it.mesh.rotation.x += it.rx * dt;
       if (it.y < -0.7) {
         collect(it);
@@ -254,7 +282,8 @@ runLoop((dt, t) => {
   step(dt, physics);
 
   for (const it of items) {
-    it.mesh.position.set(it.x, it.y + (it.state === 'table' ? it.lift : 0), it.z);
+    it.mesh.position.set(it.x, it.y + (it.state === 'table' ? it.lift - it.tilt * 0.03 : 0), it.z);
+    if (it.state === 'table') it.mesh.rotation.x = it.tilt;
     if (it.kind === 'gem') { it.mesh.rotation.y += dt * 1.5; it.mesh.material.emissiveIntensity = 1 + Math.sin(t * 4) * 0.5; }
   }
   // Las monedas al borde del precipicio brillan para crear tensión

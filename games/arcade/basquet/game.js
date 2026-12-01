@@ -1,4 +1,4 @@
-import { THREE, createStage, runLoop, mat, neon, addBox, canvasTexture, textTexture } from '../../../js/core/three-kit.js?v=10';
+import { THREE, createStage, runLoop, mat, neon, addBox, canvasTexture, textTexture, grain } from '../../../js/core/three-kit.js?v=11';
 
 UI.header('Canasta 3D');
 const $ = id => document.getElementById(id);
@@ -27,9 +27,10 @@ const pl2 = new THREE.PointLight(0x2de2e6, 6, 8); pl2.position.set(2, 3, -2); sc
 const floorTex = canvasTexture(512, 512, (g, w, h) => {
   g.fillStyle = '#c98b4f'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#b97a42' : '#d4975b'; g.fillRect(0, i * h / 16, w, h / 16); }
+  grain(g, w, h, 0.06);
   g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.arc(w / 2, 0, 200, 0, Math.PI); g.stroke();
 });
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 8), mat(0xffffff, { map: floorTex, roughness: 0.4 }));
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 8), new THREE.MeshPhysicalMaterial({ map: floorTex, roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.2 }));
 floor.rotation.x = -Math.PI / 2; floor.position.z = -2.5; floor.receiveShadow = true; scene.add(floor);
 // Jaula/red lateral del mueble
 const cage = new THREE.MeshStandardMaterial({ color: 0x9b6bff, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false });
@@ -54,7 +55,11 @@ const rimMesh = new THREE.Mesh(new THREE.TorusGeometry(RIM_R, RIM_TUBE, 10, 40),
 rimMesh.rotation.x = Math.PI / 2; rimMesh.position.copy(rim); rimMesh.castShadow = true;
 hoop.add(rimMesh);
 addBox(hoop, 0.06, 0.04, 0.3, mat(0xff5a1f), 0, rim.y, BOARD_Z + 0.17);
-const net = new THREE.Mesh(new THREE.CylinderGeometry(RIM_R, RIM_R * 0.6, 0.4, 16, 4, true), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.8 }));
+const net = new THREE.Mesh(new THREE.CylinderGeometry(RIM_R, RIM_R * 0.6, 0.4, 18, 6, true), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.8 }));
+net.userData.noBloom = true;
+// Red elástica: cada vértice es un muelle que vuelve a su posición y se aparta del balón
+const netAttr = net.geometry.attributes.position;
+const netRest = Float32Array.from(netAttr.array), netVel = new Float32Array(netAttr.array.length);
 net.position.set(0, rim.y - 0.2, rim.z);
 hoop.add(net);
 let netKick = 0;
@@ -118,7 +123,7 @@ function shoot() {
   const T = 0.95;
   const f = 0.85 + power * 0.3;          // 0,5 = tiro perfecto
   b.v.set((target.x - b.p.x) / T + aimX * 1.6, (target.y - b.p.y + 0.5 * G * T * T) / T, (target.z - b.p.z) / T).multiplyScalar(f);
-  b.spin.set(-8, 0, 0);
+  b.spin.set(-9 - power * 4, 0, aimX * 2);   // efecto de retroceso
   b.state = 'fly';
   ready = null;
   Sfx.play('drop');
@@ -152,20 +157,43 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => { if (e.code === 'Space' && charging) { charging = false; shoot(); } });
 
 // ---------- Física ----------
-const tmp = new THREE.Vector3();
+const tmp = new THREE.Vector3(), _n = new THREE.Vector3(), _vc = new THREE.Vector3(), _r = new THREE.Vector3(), _q = new THREE.Quaternion();
+const INV_I = 1 / (0.4 * BR * BR);               // esfera maciza: I = 2/5·m·r²
+// Rebote con fricción: acopla el giro del balón con la velocidad tangencial (efecto).
+function bounce(b, n, e, mu) {
+  const vn = b.v.dot(n);
+  if (vn >= 0) return 0;
+  const jn = -(1 + e) * vn;
+  b.v.addScaledVector(n, jn);
+  // Velocidad del punto de contacto: v + ω × r, con r = -n·BR
+  _r.copy(n).multiplyScalar(-BR);
+  _vc.crossVectors(b.spin, _r).add(b.v);
+  _vc.addScaledVector(n, -_vc.dot(n));
+  const vt = _vc.length();
+  if (vt > 1e-5) {
+    const k = 1 + BR * BR * INV_I;                // masa efectiva tangencial
+    const jt = Math.min(mu * jn, vt / k);
+    _vc.multiplyScalar(-jt / vt);
+    b.v.add(_vc);
+    b.spin.addScaledVector(tmp.crossVectors(_r, _vc), INV_I);
+  }
+  return -vn;
+}
 function stepBall(b, dt) {
   if (b.state !== 'fly') return;
   b.life += dt;
   const prevY = b.p.y;
-  // Integración exacta de la gravedad (no depende de los FPS)
+  // Integración exacta de la gravedad (no depende de los FPS) y algo de rozamiento con el aire
   b.p.x += b.v.x * dt; b.p.y += b.v.y * dt - 0.5 * G * dt * dt; b.p.z += b.v.z * dt;
   b.v.y -= G * dt;
+  b.v.multiplyScalar(1 - 0.05 * dt);
   const hp = hoopPos();
   // Tablero
   const bx = hoop.position.x;
   if (b.p.z - BR < BOARD_Z + 0.025 && b.p.z > BOARD_Z - 0.2 && Math.abs(b.p.x - bx) < 0.9 && b.p.y > 2.92 && b.p.y < 3.98) {
     b.p.z = BOARD_Z + 0.025 + BR;
-    if (b.v.z < 0) { b.v.z = -b.v.z * 0.55; b.touched = true; Sfx.play('thud'); }
+    const imp = bounce(b, _n.set(0, 0, 1), 0.6, 0.25);
+    if (imp > 0.3) { b.touched = true; Sfx.play('thud'); }
   }
   // Aro (toro): punto más cercano de la circunferencia
   tmp.set(b.p.x - hp.x, 0, b.p.z - hp.z);
@@ -176,10 +204,10 @@ function stepBall(b, dt) {
     const dx = b.p.x - cx, dy = b.p.y - hp.y, dz = b.p.z - cz;
     const d = Math.hypot(dx, dy, dz), min = BR + RIM_TUBE;
     if (d < min && d > 0) {
-      const nx = dx / d, ny = dy / d, nz = dz / d;
-      b.p.x = cx + nx * min; b.p.y = hp.y + ny * min; b.p.z = cz + nz * min;
-      const vn = b.v.x * nx + b.v.y * ny + b.v.z * nz;
-      if (vn < 0) { b.v.x -= 1.55 * vn * nx; b.v.y -= 1.55 * vn * ny; b.v.z -= 1.55 * vn * nz; b.touched = true; if (Math.abs(vn) > 0.6) Sfx.play('tick'); }
+      _n.set(dx / d, dy / d, dz / d);
+      b.p.set(cx + _n.x * min, hp.y + _n.y * min, cz + _n.z * min);
+      const imp = bounce(b, _n, 0.55, 0.3);
+      if (imp > 0) { b.touched = true; if (imp > 0.6) Sfx.play('tick'); }
     }
   }
   // ¿Canasta? Cruza el plano del aro hacia abajo por dentro
@@ -187,11 +215,75 @@ function stepBall(b, dt) {
     b.scored = true;
     scoreBasket(b);
   }
-  // Suelo
-  if (b.p.y < BR) { b.p.y = BR; b.v.y = Math.abs(b.v.y) * 0.55; b.v.x *= 0.8; b.v.z *= 0.8; if (Math.abs(b.v.y) > 0.8) Sfx.play('thud'); }
-  if (b.life > 4 || b.p.z > 1.5) b.state = 'gone';
+  // Dentro de la red: la red frena el balón y lo centra
+  const nx = b.p.x - hp.x, nz = b.p.z - hp.z;
+  if (b.p.y < hp.y && b.p.y > hp.y - 0.45 && nx * nx + nz * nz < RIM_R * RIM_R) {
+    b.v.x -= nx * 6 * dt; b.v.z -= nz * 6 * dt;
+    b.v.multiplyScalar(1 - 2.2 * dt);
+  }
+  // Paredes laterales de la jaula
+  if (Math.abs(b.p.x) > 1.6 - BR) { b.p.x = Math.sign(b.p.x) * (1.6 - BR); bounce(b, _n.set(-Math.sign(b.p.x), 0, 0), 0.5, 0.2); }
+  // Suelo con ligera pendiente: los balones ruedan de vuelta hacia el jugador
+  if (b.p.y < BR) {
+    b.p.y = BR;
+    const imp = bounce(b, _n.set(0, 1, 0), 0.62, 0.35);
+    if (imp > 0.8) Sfx.play('thud');
+    b.v.z += 2.2 * dt;
+    b.spin.multiplyScalar(1 - 0.8 * dt);
+  }
+  if (b.life > 5 || b.p.z > 1.5) b.state = 'gone';
+  // Giro del balón con su velocidad angular
+  const w = b.spin.length();
+  if (w > 1e-4) { _q.setFromAxisAngle(tmp.copy(b.spin).divideScalar(w), w * dt); b.mesh.quaternion.premultiply(_q); }
   b.mesh.position.copy(b.p);
-  b.mesh.rotation.x += b.spin.x * dt;
+}
+// Choques entre balones en vuelo
+function collideBalls() {
+  for (let i = 0; i < balls.length; i++) {
+    const a = balls[i];
+    if (a.state !== 'fly') continue;
+    for (let j = i + 1; j < balls.length; j++) {
+      const c = balls[j];
+      if (c.state !== 'fly') continue;
+      tmp.subVectors(c.p, a.p);
+      const d = tmp.length(), min = BR * 2;
+      if (d >= min || d === 0) continue;
+      tmp.divideScalar(d);
+      a.p.addScaledVector(tmp, -(min - d) / 2); c.p.addScaledVector(tmp, (min - d) / 2);
+      const vn = _vc.subVectors(c.v, a.v).dot(tmp);
+      if (vn < 0) {
+        const jn = -(1 + 0.75) * vn / 2;
+        a.v.addScaledVector(tmp, -jn); c.v.addScaledVector(tmp, jn);
+        a.touched = c.touched = true;
+        if (-vn > 0.8) Sfx.play('thud');
+      }
+    }
+  }
+}
+// Red: muelles amortiguados + empuje de los balones que pasan por dentro
+function stepNet(dt) {
+  const arr = netAttr.array;
+  const ox = hoop.position.x + net.position.x, oy = net.position.y, oz = net.position.z;
+  const near = balls.filter(b => b.state === 'fly' && Math.abs(b.p.y - oy) < 0.5 && Math.abs(b.p.z - oz) < 0.5 && Math.abs(b.p.x - ox) < 0.5);
+  for (let i = 0; i < arr.length; i += 3) {
+    const ry = netRest[i + 1];
+    if (ry > 0.199) { arr[i] = netRest[i]; arr[i + 1] = ry; arr[i + 2] = netRest[i + 2]; continue; }   // anilla superior fija al aro
+    for (let k = 0; k < 3; k++) {
+      netVel[i + k] += (netRest[i + k] - arr[i + k]) * 260 * dt;
+      netVel[i + k] *= 1 - 9 * dt;
+      arr[i + k] += netVel[i + k] * dt;
+    }
+    for (const b of near) {
+      const dx = arr[i] - (b.p.x - ox), dy = arr[i + 1] - (b.p.y - oy), dz = arr[i + 2] - (b.p.z - oz);
+      const d = Math.hypot(dx, dy, dz), min = BR + 0.015;
+      if (d < min && d > 1e-5) {
+        const push = (min - d) / d;
+        arr[i] += dx * push; arr[i + 1] += dy * push; arr[i + 2] += dz * push;
+        netVel[i] += b.v.x * 0.25; netVel[i + 1] += b.v.y * 0.25; netVel[i + 2] += b.v.z * 0.25;
+      }
+    }
+  }
+  netAttr.needsUpdate = true;
 }
 function scoreBasket(b) {
   if (state !== 'play') return;
@@ -231,6 +323,7 @@ runLoop((dt, t) => {
     }
     if (b.state === 'gone') { scene.remove(b.mesh); balls.splice(i, 1); }
   }
+  collideBalls();
   if (ready) { ready.mesh.position.set(START.x + aimX * 0.1, START.y + Math.sin(t * 3) * 0.015 - power * 0.12, START.z + power * 0.1); }
   // Racha: balón en llamas y aro brillante
   const fire = state === 'play' && streak >= 3;
@@ -241,7 +334,6 @@ runLoop((dt, t) => {
   const hurry = state === 'play' && DURATION - time <= 10;
   pl.intensity = hurry ? 6 + Math.sin(t * 12) * 5 : 6; pl2.intensity = pl.intensity;
   netKick = Math.max(0, netKick - dt * 3);
-  net.scale.set(1 - netKick * 0.25, 1 + netKick * 0.35, 1 - netKick * 0.25);
-  net.position.y = rim.y - 0.2 - netKick * 0.06;
+  stepNet(Math.min(dt, 1 / 30));
   stage.render(dt);
 });

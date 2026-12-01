@@ -1,4 +1,4 @@
-import { THREE, createStage, runLoop } from '../../../js/core/three-kit.js?v=10';
+import { THREE, createStage, runLoop } from '../../../js/core/three-kit.js?v=11';
 
 UI.header('Torre Apilable 3D');
 
