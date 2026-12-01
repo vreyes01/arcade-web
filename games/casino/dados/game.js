@@ -1,4 +1,4 @@
-import { THREE, createStage, runLoop, mat, addBox, canvasTexture, fixedStepper, grain } from '../../../js/core/three-kit.js?v=11';
+import { THREE, createStage, runLoop, mat, addBox, canvasTexture, fixedStepper, grain } from '../../../js/core/three-kit.js?v=18';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 UI.header('Dados 3D');

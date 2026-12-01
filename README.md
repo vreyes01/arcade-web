@@ -38,7 +38,7 @@ Sitio web estático con **33 juegos**: casino (solo fichas virtuales), juegos de
 | **Máquina de Gancho 3D** | Garra en 2 ejes, física de peluches y cámara lateral |
 | **Lanza Pelotas 3D** | Rampa, anillos de 10 a 50 y esquinas de 100 |
 | **Torre Apilable 3D** | Recorte de bloques y combos perfectos |
-| **Empujamonedas 3D** | Empujador, fichas especiales y lluvia de bonus |
+| **Empujamonedas 3D** | Física 3D con monedas que se apilan, rasqueta sobre el empujador, fichas especiales y lluvia de bonus |
 | **Canasta 3D** | Aro con física y aro móvil; puntos dobles al final |
 | Corta la Cuerda | 8 niveles con física Verlet; todos se pueden superar con 3 estrellas |
 | Encaja la Llave | 12 casilleros con precisión al píxel |
@@ -83,7 +83,7 @@ python -m http.server 8000
 # luego abre http://localhost:8000
 ```
 
-Los juegos 3D cargan Three.js desde jsDelivr, así que necesitan conexión a internet. Tienen brillo neón (bloom selectivo), suavizado MSAA, reflejos, chispas y textos flotantes en 3D, sacudida de cámara y cámaras que siguen la acción. Los dados usan física real de sólido rígido (el resultado es la cara que queda arriba). La resolución se adapta sola al rendimiento del equipo y, si aun así va lento, el brillo se desactiva; también se puede quitar añadiendo `?low` a la URL.
+Los juegos 3D cargan Three.js desde jsDelivr, así que necesitan conexión a internet. Tienen brillo neón (bloom selectivo), suavizado MSAA, reflejos, chispas y textos flotantes en 3D, sacudida de cámara y cámaras que siguen la acción. Los dados usan física real de sólido rígido (el resultado es la cara que queda arriba). La calidad solo baja si la GPU de verdad no da abasto (se mide su tiempo real por fotograma, no los FPS, así que una pestaña limitada por el navegador no pierde calidad) y, si aun así va lento, el brillo se desactiva; también se puede quitar añadiendo `?low` a la URL.
 
 ## Publicar en GitHub Pages
 

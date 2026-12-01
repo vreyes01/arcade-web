@@ -1,4 +1,4 @@
-import { THREE, createStage, runLoop, mat, neon, addBox, canvasTexture, textTexture, grain } from '../../../js/core/three-kit.js?v=11';
+import { THREE, createStage, runLoop, mat, neon, addBox, canvasTexture, textTexture, grain } from '../../../js/core/three-kit.js?v=18';
 
 UI.header('Canasta 3D');
 const $ = id => document.getElementById(id);
@@ -30,10 +30,10 @@ const floorTex = canvasTexture(512, 512, (g, w, h) => {
   grain(g, w, h, 0.06);
   g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.arc(w / 2, 0, 200, 0, Math.PI); g.stroke();
 });
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 8), new THREE.MeshPhysicalMaterial({ map: floorTex, roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.2 }));
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 8), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.42, metalness: 0.05 }));
 floor.rotation.x = -Math.PI / 2; floor.position.z = -2.5; floor.receiveShadow = true; scene.add(floor);
 // Jaula/red lateral del mueble
-const cage = new THREE.MeshStandardMaterial({ color: 0x9b6bff, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false });
+const cage = new THREE.MeshBasicMaterial({ color: 0x9b6bff, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false });
 for (const s of [-1, 1]) addBox(scene, 0.03, 4.5, 5, cage, s * 1.6, 2.25, -2.0);
 addBox(scene, 3.4, 5, 0.1, mat(0x1d0f40), 0, 2.5, BOARD_Z - 0.3);
 for (const s of [-1, 1]) addBox(scene, 0.05, 4.5, 0.05, neon(s < 0 ? 0xff3cac : 0x2de2e6), s * 1.6, 2.25, BOARD_Z - 0.2);

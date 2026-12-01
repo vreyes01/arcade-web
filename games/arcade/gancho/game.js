@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { enhance } from '../../../js/core/three-kit.js?v=11';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { enhance, usesComposer } from '../../../js/core/three-kit.js?v=18';
 
 UI.header('Máquina de Gancho 3D');
 
@@ -20,10 +21,10 @@ const PLAY_TIME = 25;
 //  Escena, cámara y luces
 // =====================================================================
 const view = document.getElementById('view');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: !usesComposer(), powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 view.prepend(renderer.domElement);
@@ -222,8 +223,34 @@ const pickType = () => { let r = Math.random() * PLUSH_W; for (const t of PLUSH)
 const fuzzy = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 });
 const black = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.3 });
 const white = fuzzy(0xffffff);
-const sphereGeo = new THREE.SphereGeometry(1, 24, 16);
-const coneGeo = new THREE.ConeGeometry(1, 1, 16);
+const sphereGeo = new THREE.SphereGeometry(1, 18, 12);
+const coneGeo = new THREE.ConeGeometry(1, 1, 12);
+// Cada peluche se "hornea" en 1-2 mallas con colores por vértice: de ~15 llamadas de dibujo a 2.
+const plushMatte = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+const plushGloss = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.15 });
+function bake(g) {
+  const buckets = { matte: [], gloss: [] };
+  g.updateMatrixWorld(true);
+  g.traverse(m => {
+    if (!m.isMesh) return;
+    const geo = m.geometry.clone();
+    for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
+    geo.applyMatrix4(m.matrixWorld);
+    const c = m.material.color, n = geo.attributes.position.count, col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    (m.material.roughness < 0.6 ? buckets.gloss : buckets.matte).push(geo);
+  });
+  const out = new THREE.Group();
+  for (const [k, list] of Object.entries(buckets)) {
+    if (!list.length) continue;
+    const mesh = new THREE.Mesh(mergeGeometries(list), k === 'matte' ? plushMatte : plushGloss);
+    mesh.castShadow = true; mesh.receiveShadow = k === 'matte';
+    out.add(mesh);
+    list.forEach(gm => gm.dispose());
+  }
+  return out;
+}
 
 function part(geo, material, parent, x, y, z, sx, sy = sx, sz = sx) {
   const m = new THREE.Mesh(geo, material);
@@ -315,7 +342,7 @@ function makePlush(t) {
       break;
     }
   }
-  return g;
+  return bake(g);
 }
 
 // =====================================================================

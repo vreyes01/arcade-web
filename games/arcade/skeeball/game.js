@@ -1,4 +1,4 @@
-import { THREE, createStage, runLoop, mat, neon, addBox, canvasTexture, textTexture } from '../../../js/core/three-kit.js?v=11';
+import { THREE, createStage, runLoop, mat, neon, addBox, canvasTexture, textTexture } from '../../../js/core/three-kit.js?v=18';
 
 UI.header('Lanza Pelotas 3D');
 

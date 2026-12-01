@@ -1,4 +1,4 @@
-import { THREE, createStage, runLoop, mat, canvasTexture, grain } from '../../../js/core/three-kit.js?v=11';
+import { THREE, createStage, runLoop, mat, canvasTexture, grain } from '../../../js/core/three-kit.js?v=18';
 
 UI.header('Ruleta 3D');
 const { rand, chipPicker, BetBoard } = Casino;
@@ -121,7 +121,7 @@ for (let i = 0; i < N; i++) {
   const f = new THREE.Mesh(fretGeo, gold);
   f.position.set(Math.cos(b) * 1.35, 0.135, -Math.sin(b) * 1.35);
   f.rotation.y = b;
-  f.castShadow = true;
+  f.castShadow = false;   // los separadores son diminutos: no merecen sombra
   rotor.add(f);
 }
 // Cono central y torreta

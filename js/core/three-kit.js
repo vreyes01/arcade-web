@@ -9,10 +9,11 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export function createStage(view, { background = 0x0a0718, fog = null, fov = 45, camera = null, shadows = true, fx = {} } = {}) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  // Con post-proceso el MSAA lo hace el render target, así que el lienzo no necesita antialias.
+  const renderer = new THREE.WebGLRenderer({ antialias: !usesComposer(fx), powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   view.prepend(renderer.domElement);
@@ -113,6 +114,7 @@ export function fixedStepper(step = 1 / 120) {
 //  Añade ?low a la URL para desactivar el bloom.
 // =====================================================================
 const LOW = /[?&]low\b/.test(location.search);
+export const usesComposer = (fx = {}) => !LOW && (fx.bloom ?? 0.45) > 0;
 
 // ¿Debe brillar este objeto? Solo neones (emisivos), letreros, partículas y líneas.
 function glows(o) {
@@ -135,30 +137,18 @@ export function enhance(renderer, scene, camera, { bloom = 0.45, threshold = 0.1
     pm.dispose();
   }
 
-  // Post-proceso con bloom (se apaga solo si el equipo va lento).
-  // Bloom selectivo: se renderiza aparte solo lo que brilla (el resto en negro) y se suma a la imagen.
-  let composer = null, bloomComposer = null, bloomPass = null;
-  const black = new THREE.MeshBasicMaterial({ color: 0x000000 });
-  const saved = new Map();
-  function darken(o) {
-    if (!o.isMesh && !o.isPoints && !o.isSprite && !o.isLine) return;
-    if (glows(o)) return;
-    saved.set(o, o.material);
-    if (o.material && !Array.isArray(o.material) && o.material.transparent) { o.visible = false; return; }
-    o.material = black;
-  }
-  function restore() {
-    for (const [o, m] of saved) { if (o.visible === false && m === o.material) o.visible = true; else o.material = m; }
-    saved.clear();
-  }
+  // Post-proceso con bloom selectivo. Lo que brilla se marca en la capa 1 y el pase de bloom
+  // dibuja SOLO esa capa (pocos objetos, sin luces ni sombras): casi no cuesta nada.
+  let composer = null, bloomComposer = null, bloomPass = null, msaaRT = null;
   if (bloom > 0 && !LOW) {
     bloomComposer = new EffectComposer(renderer);
     bloomComposer.renderToScreen = false;
     bloomComposer.addPass(new RenderPass(scene, camera));
     bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), bloom, radius, threshold);
     bloomComposer.addPass(bloomPass);
-    // Render target con MSAA: el post-proceso ya no pierde el suavizado de bordes.
-    composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+    // Render target con MSAA: el post-proceso no pierde el suavizado de bordes.
+    msaaRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    composer = new EffectComposer(renderer, msaaRT);
     composer.addPass(new RenderPass(scene, camera));
     const mix = new ShaderPass(new THREE.ShaderMaterial({
       uniforms: { baseTexture: { value: null }, bloomTexture: { value: bloomComposer.renderTarget2.texture } },
@@ -176,18 +166,38 @@ export function enhance(renderer, scene, camera, { bloom = 0.45, threshold = 0.1
     composer.addPass(mix);
     composer.addPass(new OutputPass());
   }
+  const BLOOM = 1;
+  function tagGlow(o) { if (glows(o)) o.layers.enable(BLOOM); else o.layers.disable(BLOOM); }
   function renderBloom() {
-    const bg = scene.background, fog = scene.fog, auto = renderer.shadowMap.autoUpdate;
-    scene.background = null; scene.fog = null; renderer.shadowMap.autoUpdate = false;
-    scene.traverseVisible(darken);
+    const bg = scene.background, fog = scene.fog, envMap = scene.environment, auto = renderer.shadowMap.autoUpdate;
+    scene.traverseVisible(tagGlow);
+    scene.background = null; scene.fog = null; scene.environment = null; renderer.shadowMap.autoUpdate = false;
+    camera.layers.set(BLOOM);
     bloomComposer.render();
-    restore();
-    scene.background = bg; scene.fog = fog; renderer.shadowMap.autoUpdate = auto;
+    camera.layers.set(0);
+    scene.background = bg; scene.fog = fog; scene.environment = envMap; renderer.shadowMap.autoUpdate = auto;
   }
+
+  // Superficies mates grandes (suelos, paredes, tapetes): Lambert da casi el mismo aspecto
+  // que el material PBR y cuesta mucho menos por píxel.
+  const lambertCache = new WeakMap();
+  function cheapen(o) {
+    if (!o.isMesh || o.userData.keepPBR) return;
+    const m = o.material;
+    if (!m || Array.isArray(m) || !m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) return;
+    if (m.metalness > 0.15 || m.roughness < 0.75 || m.transparent || m.normalMap || m.bumpMap) return;
+    let l = lambertCache.get(m);
+    if (!l) {
+      l = new THREE.MeshLambertMaterial({ color: m.color, map: m.map, vertexColors: m.vertexColors, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, emissiveMap: m.emissiveMap, side: m.side, fog: m.fog });
+      lambertCache.set(m, l);
+    }
+    o.material = l;
+  }
+  let cheapT = 0;
   const size = new THREE.Vector2(), last = new THREE.Vector2();
 
-  // ---- Calidad adaptativa: baja la resolución si va lento y la recupera si sobra ----
-  const maxPR = Math.min(window.devicePixelRatio || 1, composer ? 1.5 : 2), minPR = Math.min(0.75, maxPR);
+  // ---- Calidad adaptativa: si va lento, primero quita el MSAA y luego baja un poco la resolución ----
+  const maxPR = Math.min(window.devicePixelRatio || 1, composer ? 1.5 : 2), minPR = Math.min(0.85, maxPR);
   let pr = maxPR, lastPR = 0, frames = 0, winStart = performance.now(), slowT = 0, lastDrop = 0;
   renderer.setPixelRatio(pr);
   function adapt(now) {
@@ -196,11 +206,45 @@ export function enhance(renderer, scene, camera, { bloom = 0.45, threshold = 0.1
     if (span < 2) return;
     const fps = frames / span;
     frames = 0; winStart = now;
+    // Coste real por fotograma: tiempo de GPU (consultas de tiempo de WebGL) o, si no hay, de CPU.
+    // Así, si el navegador limita los FPS (pestaña en segundo plano, ahorro de batería, vista previa)
+    // pero el equipo va sobrado, NO se baja la calidad.
+    const gpu = gpuN ? gpuSum / gpuN : null, cpu = cpuN ? cpuSum / cpuN : 0;
+    gpuSum = gpuN = cpuSum = cpuN = 0;
     if (document.hidden || span > 4) return;           // pestaña oculta o pausa larga: no cuenta
-    if (fps < 40 && pr > minPR) { pr = Math.max(minPR, pr - 0.25); lastDrop = now; }
-    else if (fps > 57 && pr < maxPR && now - lastDrop > 8000) pr = Math.min(maxPR, pr + 0.25);
-    if (fps < 24 && pr <= minPR) slowT += span; else slowT = 0;
-    if (slowT > 6 && composer) { composer = null; console.info('[three-kit] bloom desactivado por rendimiento'); }
+    if (++windows <= 2) return;                         // calentamiento: compilación de shaders, carga de texturas
+    const cost = gpu ?? cpu;
+    const heavy = gpu != null ? gpu > 12 : cpu > 10;
+    const light = gpu != null ? gpu < 6 : cpu < 4;
+    if (heavy && fps < 45) {
+      if (msaaRT && msaaRT.samples) { msaaRT.samples = 0; msaaRT.dispose(); lastPR = -1; }
+      else if (pr > minPR) pr = Math.max(minPR, pr - 0.15);
+      lastDrop = now;
+    } else if (light && pr < maxPR && now - lastDrop > 10000) pr = Math.min(maxPR, pr + 0.15);
+    if (heavy && fps < 20 && pr <= minPR) slowT += span; else slowT = 0;
+    if (slowT > 8 && composer) { composer = null; console.info('[three-kit] bloom desactivado por rendimiento'); }
+    stats.fps = Math.round(fps); stats.ms = +cost.toFixed(2); stats.gpu = gpu != null;
+  }
+
+  // Medición del tiempo de GPU (EXT_disjoint_timer_query_webgl2, disponible en la mayoría de navegadores de escritorio)
+  const gl = renderer.getContext();
+  const tq = gl.getExtension && gl.getExtension('EXT_disjoint_timer_query_webgl2');
+  const queries = [], stats = { fps: 0, ms: 0, gpu: false };
+  let gpuSum = 0, gpuN = 0, cpuSum = 0, cpuN = 0, windows = 0;
+  function beginGPU() {
+    if (!tq || queries.length > 3) return null;
+    const q = gl.createQuery();
+    gl.beginQuery(tq.TIME_ELAPSED_EXT, q);
+    return q;
+  }
+  function endGPU(q) { if (q) { gl.endQuery(tq.TIME_ELAPSED_EXT); queries.push(q); } }
+  function pollGPU() {
+    while (queries.length) {
+      const q = queries[0];
+      if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break;
+      if (!gl.getParameter(tq.GPU_DISJOINT_EXT)) { gpuSum += gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; gpuN++; }
+      gl.deleteQuery(q); queries.shift();
+    }
   }
 
   // ---- No dibujar si el lienzo no se ve (scroll fuera de pantalla) ----
@@ -302,9 +346,12 @@ export function enhance(renderer, scene, camera, { bloom = 0.45, threshold = 0.1
     const s = trauma * trauma * 0.12, t = performance.now() / 1000;
     off.set(Math.sin(t * 47) * s, Math.sin(t * 59 + 1.3) * s, Math.sin(t * 37 + 2.1) * s * 0.5);
     if (!onScreen) return;
+    if ((cheapT -= dt) <= 0) { cheapT = 1; scene.traverse(cheapen); }
     adapt(performance.now());
     if (renderer.getPixelRatio() !== pr) renderer.setPixelRatio(pr);
     camera.position.add(off);
+    if (tq) pollGPU();
+    const q = beginGPU(), c0 = performance.now();
     if (composer) {
       renderer.getSize(size);
       if (!size.equals(last) || lastPR !== pr) {
@@ -316,8 +363,11 @@ export function enhance(renderer, scene, camera, { bloom = 0.45, threshold = 0.1
       renderBloom();
       composer.render(dt);
     } else renderer.render(scene, camera);
+    endGPU(q);
+    cpuSum += performance.now() - c0; cpuN++;
     camera.position.sub(off);
   }
 
+  window.__three = { renderer, scene, camera, render, stats, get pr() { return pr; } };
   return { render, burst, popText, shake, flash, setGravity: g => { gravity = g; } };
 }
