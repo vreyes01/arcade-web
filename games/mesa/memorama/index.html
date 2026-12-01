@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memorama · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <style>
+    #board { gap: 8px; max-width: 640px; }
+    .mcard { aspect-ratio: 3 / 4; perspective: 600px; cursor: pointer; }
+    .mcard .in { position: relative; width: 100%; height: 100%; transition: transform .4s; transform-style: preserve-3d; }
+    .mcard.up .in, .mcard.done .in { transform: rotateY(180deg); }
+    .mcard .f, .mcard .b { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; }
+    .mcard .b { background: repeating-linear-gradient(45deg, #3a2a8a 0 8px, #2b1f6a 8px 16px); border: 2px solid var(--violet); font-size: 1.6rem; color: rgba(255,255,255,.4); }
+    .mcard .f { transform: rotateY(180deg); background: #fff; font-family: var(--emoji); font-size: clamp(1.6rem, 5vw, 2.8rem); }
+    .mcard.done .f { background: linear-gradient(180deg, #fff6c2, #ffe066); box-shadow: 0 0 16px rgba(255,210,63,.6); }
+    .mcard.done { animation: discPop .3s; }
+    .mcard.bad .f { background: #ffd1d6; }
+  </style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="status">Encuentra todas las parejas</div>
+        <div class="bgrid" id="board"></div>
+      </div>
+      <aside class="panel">
+        <h3>Dificultad</h3>
+        <div class="seg" id="diff"><button data-v="facil">Fácil</button><button data-v="normal" class="on">Normal</button><button data-v="dificil">Difícil</button></div>
+        <button class="btn btn-primary btn-big" id="new">Nueva partida</button>
+        <div class="stats">
+          <div class="stat"><small>Movimientos</small><b id="moves">0</b></div>
+          <div class="stat"><small>Tiempo</small><b id="time">0:00</b></div>
+          <div class="stat gold"><small>Racha</small><b id="streak">0</b></div>
+          <div class="stat cyan"><small>Récord</small><b id="best">–</b></div>
+        </div>
+        <small>Ganas tickets según la dificultad (5, 10 o 20). Terminar con pocos movimientos da tickets extra, y encadenar parejas seguidas también suma.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

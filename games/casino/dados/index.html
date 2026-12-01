@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dados 3D · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+  <style>
+    #view { aspect-ratio: 16 / 9; }
+    .points { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .points span { text-align: center; font-weight: 900; padding: 8px 0; border-radius: 10px; background: rgba(0,0,0,.25); border: 2px solid rgba(255,255,255,.3); color: #fff; position: relative; }
+    .points span.on { border-color: #fff; background: rgba(255,255,255,.18); }
+    .points span.on::after { content: "ON"; position: absolute; top: -10px; right: -6px; background: #fff; color: #111; font-size: .62rem; padding: 2px 6px; border-radius: 999px; }
+    .spots { display: grid; grid-template-columns: 2fr 2fr 1.4fr 1.4fr 1.4fr; gap: 8px; }
+    @media (max-width: 640px) { .spots { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="felt">
+        <div class="view3d" id="view">
+          <div class="loading">Cargando la mesa de dados 3D…</div>
+          <div class="hud"><div id="phase">Tirada de salida</div><div class="big" id="sum">–</div></div>
+        </div>
+        <div class="points" id="points"></div>
+        <div class="msg-big" id="msg">Apuesta y lanza los dados</div>
+        <div class="spots">
+          <div class="bet-spot" id="sPass">PASE<small>7/11 gana · 2/3/12 pierde</small></div>
+          <div class="bet-spot" id="sDont">NO PASE<small>2/3 gana · 12 empata</small></div>
+          <div class="bet-spot" id="sField">CAMPO<small>2,3,4,9,10,11,12</small></div>
+          <div class="bet-spot" id="sSeven">CUALQUIER 7<small>paga 4:1</small></div>
+          <div class="bet-spot" id="sCraps">CRAPS<small>2,3,12 · paga 7:1</small></div>
+        </div>
+      </div>
+      <aside class="panel">
+        <h3>Ficha</h3>
+        <div id="chips"></div>
+        <button class="btn btn-gold btn-big" id="roll">🎲 LANZAR</button>
+        <div class="btn-row"><button class="btn" id="clear">Borrar</button><button class="btn" id="repeat">Repetir</button></div>
+        <h3>Tiradas</h3>
+        <div class="history" id="hist"></div>
+        <h3>Reglas</h3>
+        <small><b>Pase / No pase:</b> en la tirada de salida, 7 u 11 gana el Pase y 2, 3 o 12 lo pierden. Cualquier otro número se convierte en el <b>punto</b>: si vuelve a salir antes que un 7, gana el Pase; si sale antes el 7, gana el No pase. Con el punto marcado ya no se pueden poner ni quitar estas apuestas.<br><br>
+          <b>Campo</b> (se resuelve en una tirada): paga 1:1, y 2:1 si sale 2 o 12.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="../../../js/core/casino.js?v=4"></script>
+  <script>UI.threeFallback();</script>
+  <script type="module" src="game.js?v=10"></script>
+</body>
+</html>

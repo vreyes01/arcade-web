@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tragamonedas Clásica · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎰</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="status">Elige tu apuesta y pulsa GIRAR</div>
+        <canvas id="cv" width="640" height="420"></canvas>
+      </div>
+      <aside class="panel">
+        <div class="stats">
+          <div class="stat"><small>Apuesta total</small><b id="total">5</b></div>
+          <div class="stat gold"><small>Último premio</small><b id="win">0</b></div>
+        </div>
+        <div class="row"><h3>Apuesta por línea</h3>
+          <div class="stepper"><button id="betDown" aria-label="Bajar apuesta">−</button><output id="bet">1</output><button id="betUp" aria-label="Subir apuesta">+</button></div>
+        </div>
+        <div class="row"><h3>Líneas</h3>
+          <div class="stepper"><button id="linesDown" aria-label="Menos líneas">−</button><output id="lines">5</output><button id="linesUp" aria-label="Más líneas">+</button></div>
+        </div>
+        <button class="btn btn-primary btn-big" id="spin">GIRAR</button>
+        <button class="btn" id="auto">🔁 Giro automático: NO</button>
+        <details class="paytable" open>
+          <summary>Tabla de premios (× apuesta por línea)</summary>
+          <table id="paytable"></table>
+        </details>
+        <small>Pulsa <kbd>Espacio</kbd> para girar. Las líneas cuentan de izquierda a derecha.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

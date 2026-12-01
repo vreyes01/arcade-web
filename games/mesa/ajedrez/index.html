@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajedrez · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♟️</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <style>
+    #board { grid-template-columns: repeat(8, 1fr); gap: 0; border: 6px solid #3a2a6a; border-radius: 10px; overflow: hidden; }
+    #board .sq { border-radius: 0; font-size: clamp(1.6rem, 6vw, 3rem); line-height: 1; }
+    #board .l { background: #e8e2f8; } #board .d { background: #8a76c4; }
+    #board .sq.last { box-shadow: inset 0 0 0 100px rgba(255,210,63,.35); }
+    #board .sq.check { box-shadow: inset 0 0 22px 6px rgba(255,40,60,.9); }
+    #board .sq.hint::after { background: rgba(30,20,60,.35); }
+    #board .sq.hint.cap::after { width: 86%; height: 86%; background: transparent; border: 4px solid rgba(30,20,60,.35); }
+    .pc { pointer-events: none; transition: transform .15s; }
+    .pc.w { color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 2px 3px rgba(0,0,0,.5); }
+    .pc.b { color: #1a1a2e; text-shadow: 0 0 2px rgba(255,255,255,.6), 0 2px 3px rgba(0,0,0,.4); }
+    .sq.sel .pc { transform: scale(1.15); }
+    .caps { min-height: 1.6em; font-size: 1.4rem; letter-spacing: -2px; text-align: center; }
+    .coord { position: absolute; font-size: .62rem; font-weight: 800; opacity: .55; }
+    .coord.f { bottom: 2px; right: 3px; } .coord.r { top: 2px; left: 3px; }
+  </style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="status"></div>
+        <div class="caps" id="capB"></div>
+        <div class="board-wrap"><div class="bgrid" id="board"></div></div>
+        <div class="caps" id="capW"></div>
+      </div>
+      <aside class="panel">
+        <h3>Dificultad</h3>
+        <div class="seg" id="diff"><button data-v="1">Fácil</button><button data-v="3" class="on">Normal</button><button data-v="4">Difícil</button></div>
+        <h3>Modo</h3>
+        <div class="seg" id="mode"><button data-v="ai" class="on">🤖 Contra la IA</button><button data-v="pvp">👥 2 jugadores</button></div>
+        <button class="btn btn-primary btn-big" id="new">Nueva partida</button>
+        <button class="btn" id="undo">↶ Deshacer jugada</button>
+        <small>Juegas con las blancas y se aplican todas las reglas: enroque, captura al paso, coronación (automática a dama), jaque mate y ahogado.<br><br>Ganar a la IA da 10, 30 u 80 🎟️ según la dificultad.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

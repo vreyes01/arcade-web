@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rueda de la Fortuna · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="felt" style="background:radial-gradient(ellipse at 50% 30%, #3a1d7a, #160b38 75%);border-color:#5a3a9a">
+        <div style="display:flex;justify-content:center"><canvas id="cv" class="portrait" width="540" height="540" style="max-height:62vh"></canvas></div>
+        <div class="msg-big" id="msg">Apuesta a un número y gira la rueda</div>
+        <div id="spots" style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px"></div>
+      </div>
+      <aside class="panel">
+        <h3>Ficha</h3>
+        <div id="chips"></div>
+        <button class="btn btn-gold btn-big" id="spin">GIRAR</button>
+        <div class="btn-row"><button class="btn" id="clear">Borrar</button><button class="btn" id="repeat">Repetir</button></div>
+        <h3>Últimos resultados</h3>
+        <div class="history" id="hist"></div>
+        <h3>Reglas</h3>
+        <small>La rueda tiene 54 casillas. Si sale el número al que apostaste, cobras tu apuesta multiplicada por ese número, más la apuesta. Cuanto más alto el número, menos casillas tiene.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="../../../js/core/casino.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

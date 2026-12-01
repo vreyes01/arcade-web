@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reversi · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚪</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <style>
+    #board { grid-template-columns: repeat(8, 1fr); gap: 3px; background: #0b3d22; padding: 8px; border-radius: 14px; border: 3px solid #2f9a64; }
+    #board .sq { background: #17804a; border-radius: 4px; }
+    #board .sq:hover.hint { background: #1d9a5a; }
+    .disc.b { background: radial-gradient(circle at 35% 30%, #555, #111 70%); }
+    .disc.w { background: radial-gradient(circle at 35% 30%, #fff, #cfcfdc 70%); }
+  </style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="status"></div>
+        <div class="scoreline" style="margin-bottom:10px"><span>⚫ <b id="nb">2</b></span><span>⚪ <b id="nw">2</b></span></div>
+        <div class="board-wrap"><div class="bgrid" id="board"></div></div>
+      </div>
+      <aside class="panel">
+        <h3>Modo</h3>
+        <div class="seg" id="mode"><button data-v="ai" class="on">🤖 Contra la IA</button><button data-v="pvp">👥 2 jugadores</button></div>
+        <h3>Dificultad</h3>
+        <div class="seg" id="diff"><button data-v="1">Fácil</button><button data-v="3" class="on">Normal</button><button data-v="5">Difícil</button></div>
+        <button class="btn btn-primary btn-big" id="new">Nueva partida</button>
+        <small>Juegas con las negras. Coloca una ficha de forma que encierres fichas rivales en línea recta (horizontal, vertical o diagonal) para darles la vuelta. Si no tienes ningún movimiento posible, pasas turno.<br><br>Ganar a la IA da 5, 15 o 40 🎟️ según la dificultad.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

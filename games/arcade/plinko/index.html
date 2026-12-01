@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plinko · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔻</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="status">Mueve el ratón y haz clic para soltar una ficha</div>
+        <div style="display:flex;justify-content:center"><canvas id="cv" class="portrait" width="600" height="760"></canvas></div>
+      </div>
+      <aside class="panel">
+        <div class="stats">
+          <div class="stat"><small>Fichas soltadas</small><b id="drops">0</b></div>
+          <div class="stat cyan"><small>Tickets ganados</small><b id="won">0</b></div>
+        </div>
+        <button class="btn btn-gold btn-big" id="dropBtn">Soltar ficha (3 🪙)</button>
+        <h3>Cómo se juega</h3>
+        <small>Elige dónde soltar la ficha con el ratón, con el dedo o con <kbd>←</kbd><kbd>→</kbd>, y suéltala con un clic o con <kbd>Espacio</kbd>. Puede haber hasta 8 fichas cayendo a la vez.<br><br>
+          Las casillas de los extremos dan <b style="color:var(--gold)">20 🎟️</b>, pero es difícil llegar hasta ellas.</small>
+        <h3>Últimos resultados</h3>
+        <div id="history" class="inventory" style="font-size:1rem;font-family:inherit"></div>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pinball · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪩</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div style="display:flex;justify-content:center">
+          <div style="position:relative">
+            <canvas id="cv" class="portrait" width="480" height="800"></canvas>
+            <div class="overlay" id="ov"><div><h2></h2><p></p><button class="btn btn-gold btn-big"></button></div></div>
+          </div>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="stats">
+          <div class="stat gold"><small>Puntos</small><b id="score">0</b></div>
+          <div class="stat cyan"><small>Récord</small><b id="best">0</b></div>
+          <div class="stat"><small>Bolas</small><b id="balls">3</b></div>
+          <div class="stat"><small>Multiplicador</small><b id="mult">x1</b></div>
+        </div>
+        <h3>Controles</h3>
+        <small>Usa <kbd>←</kbd> o <kbd>Z</kbd> para el flipper izquierdo y <kbd>→</kbd> o <kbd>M</kbd> para el derecho. Mantén <kbd>Espacio</kbd> o <kbd>↓</kbd> para tensar el lanzador y suéltalo para lanzar.<br>
+          En pantalla táctil, toca la mitad izquierda o derecha para los flippers y mantén pulsado en el carril derecho para lanzar.</small>
+        <h3>Puntos</h3>
+        <small>Los bumpers dan 250, las dianas 500, las luces 300 y los rebotadores 100. Si iluminas las 3 luces de arriba, el multiplicador sube (hasta x5). Superar los 25.000 puntos da una bola extra.<br><br>Cuesta 15 🪙 y ganas 1 🎟️ por cada 1.000 puntos.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blackjack 21 · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="felt">
+        <div class="label">Crupier <span class="total" id="dTotal" hidden></span></div>
+        <div class="hand" id="dealer"></div>
+        <div class="msg-big" id="msg">Haz tu apuesta</div>
+        <div class="hands" id="hands"></div>
+        <div style="display:flex;justify-content:center">
+          <div class="bet-spot" id="spot" style="width:150px">APUESTA<small>clic para añadir ficha</small></div>
+        </div>
+        <div class="btn-row" id="actions" hidden>
+          <button class="btn" id="hit">Pedir <kbd>H</kbd></button>
+          <button class="btn" id="stand">Plantarse <kbd>S</kbd></button>
+          <button class="btn" id="double">Doblar <kbd>D</kbd></button>
+          <button class="btn" id="split">Dividir <kbd>P</kbd></button>
+        </div>
+      </div>
+      <aside class="panel">
+        <h3>Ficha</h3>
+        <div id="chips"></div>
+        <button class="btn btn-gold btn-big" id="deal">Repartir</button>
+        <div class="btn-row">
+          <button class="btn" id="clear">Borrar</button>
+          <button class="btn" id="repeat">Repetir</button>
+        </div>
+        <h3>Reglas</h3>
+        <small>Se juega con seis barajas. El crupier se planta en 17 y el blackjack paga 3:2.<br>
+          Puedes doblar con tus dos primeras cartas y dividir una pareja una vez. Si divides ases, recibes una sola carta por mano.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="../../../js/core/casino.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

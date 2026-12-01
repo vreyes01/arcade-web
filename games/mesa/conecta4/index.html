@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conecta 4 · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔴</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="status"></div>
+        <canvas id="cv" width="630" height="630"></canvas>
+      </div>
+      <aside class="panel">
+        <h3>Modo</h3>
+        <div class="seg" id="mode">
+          <button data-v="ai" class="on">🤖 Contra la IA</button>
+          <button data-v="pvp">👥 2 jugadores</button>
+        </div>
+        <div id="aiOpts" style="display:flex;flex-direction:column;gap:14px">
+          <h3>Dificultad</h3>
+          <div class="seg" id="diff">
+            <button data-v="facil">Fácil</button>
+            <button data-v="normal" class="on">Normal</button>
+            <button data-v="dificil">Difícil</button>
+          </div>
+          <h3>Empieza</h3>
+          <div class="seg" id="first">
+            <button data-v="human" class="on">Tú</button>
+            <button data-v="ai">La IA</button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-big" id="newGame">Nueva partida</button>
+        <div class="stats">
+          <div class="stat"><small id="lblP1">🔴 Tú</small><b id="s1">0</b></div>
+          <div class="stat"><small id="lblP2">🟡 IA</small><b id="s2">0</b></div>
+        </div>
+        <small>Ganar a la IA da tickets: 5 en fácil, 15 en normal y 40 en difícil.<br>
+          Controles: clic o toque en una columna, o <kbd>←</kbd> <kbd>→</kbd> y <kbd>Enter</kbd>.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

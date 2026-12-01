@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baccarat · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💠</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="felt" style="background:radial-gradient(ellipse at 50% 25%, #8a1f3a, #4a0d1f 75%);border-color:#a8304f">
+        <div class="hands">
+          <div class="hand-box"><div class="label">Jugador <span class="total" id="pT">–</span></div><div class="hand" id="pHand"></div></div>
+          <div class="hand-box"><div class="label">Banca <span class="total" id="bT">–</span></div><div class="hand" id="bHand"></div></div>
+        </div>
+        <div class="msg-big" id="msg">Apuesta a Jugador, Banca o Empate</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+          <div class="bet-spot" id="sP">JUGADOR<small>paga 1:1</small></div>
+          <div class="bet-spot" id="sT">EMPATE<small>paga 8:1</small></div>
+          <div class="bet-spot" id="sB">BANCA<small>paga 0,95:1</small></div>
+        </div>
+      </div>
+      <aside class="panel">
+        <h3>Ficha</h3>
+        <div id="chips"></div>
+        <button class="btn btn-gold btn-big" id="deal">Repartir</button>
+        <div class="btn-row"><button class="btn" id="clear">Borrar</button><button class="btn" id="repeat">Repetir</button></div>
+        <h3>Historial</h3>
+        <div class="history" id="hist"></div>
+        <h3>Reglas</h3>
+        <small>Gana la mano que más se acerque a 9. Las figuras y el 10 valen 0, el as vale 1 y solo cuenta la última cifra de la suma. La tercera carta se reparte según las reglas clásicas. Si hay empate, las apuestas a Jugador y Banca se devuelven.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="../../../js/core/casino.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Póker · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♠️</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <style>
+    .vp-table { width: 100%; border-collapse: collapse; font-weight: 700; font-size: .92rem; }
+    .vp-table td { padding: 5px 10px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .vp-table td:last-child { text-align: right; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .vp-table tr.hit { background: rgba(255,210,63,.25); }
+    .vp-hand { display: flex; gap: 12px; justify-content: center; min-height: 170px; align-items: center; padding-bottom: 20px; }
+    .vp-hand .pcard { width: 100px; }
+    @media (max-width: 560px) { .vp-hand { gap: 5px; } .vp-hand .pcard { width: 58px; } }
+  </style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="felt" style="background:radial-gradient(ellipse at 50% 20%, #2b2a7a, #12103d 75%);border-color:#3b3a9a">
+        <table class="vp-table" id="pay"></table>
+        <div class="msg-big" id="msg">Elige tu apuesta y pulsa REPARTIR</div>
+        <div class="vp-hand" id="hand"></div>
+        <small style="text-align:center;color:rgba(255,255,255,.7)">Toca las cartas que quieras retener (o pulsa <kbd>1</kbd>–<kbd>5</kbd>) y luego CAMBIAR.</small>
+      </div>
+      <aside class="panel">
+        <div class="stats">
+          <div class="stat"><small>Apuesta</small><b id="betV">10</b></div>
+          <div class="stat gold"><small>Premio</small><b id="winV">0</b></div>
+        </div>
+        <div class="row"><h3>Apuesta</h3>
+          <div class="stepper"><button id="down">−</button><output id="bet">10</output><button id="up">+</button></div>
+        </div>
+        <button class="btn btn-gold btn-big" id="go">REPARTIR</button>
+        <h3>Reglas</h3>
+        <small>Variante «Jotas o mejor»: ganas con una pareja de J, Q, K o A, o con cualquier mano superior. Se juega con una baraja completa que se mezcla en cada mano. Pulsa <kbd>Enter</kbd> para repartir o cambiar.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="../../../js/core/casino.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

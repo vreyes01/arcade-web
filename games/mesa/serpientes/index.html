@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Serpientes y Escaleras · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <style>
+    .die { width: 84px; height: 84px; margin: 0 auto; border-radius: 18px; background: #fff; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 12px; box-shadow: 0 6px 0 #c9c6d8, 0 10px 20px rgba(0,0,0,.4); }
+    .die i { width: 14px; height: 14px; border-radius: 50%; background: #1a1a2e; place-self: center; visibility: hidden; }
+    .die i.on { visibility: visible; }
+    .die.roll { animation: dieRoll .5s; }
+    @keyframes dieRoll { 25% { transform: rotate(90deg) scale(.85); } 50% { transform: rotate(200deg) scale(1.05); } 75% { transform: rotate(300deg) scale(.9); } }
+    .players { display: flex; flex-direction: column; gap: 6px; }
+    .players div { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: var(--bg2); border: 1px solid var(--line); font-weight: 700; }
+    .players div.turn { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,210,63,.3); }
+    .players b { margin-left: auto; color: var(--muted); }
+    .tok { width: 16px; height: 16px; border-radius: 50%; }
+  </style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="status"></div>
+        <div style="display:flex;justify-content:center"><canvas id="cv" class="portrait" width="640" height="640" style="max-height:76vh"></canvas></div>
+      </div>
+      <aside class="panel">
+        <div class="die" id="die"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <button class="btn btn-gold btn-big" id="roll">🎲 Tirar dado</button>
+        <h3>Jugadores</h3>
+        <div class="seg" id="count"><button data-v="2" class="on">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+        <div class="players" id="players"></div>
+        <button class="btn" id="new">Nueva partida</button>
+        <small>Tú eres el jugador rosa y los demás son bots. Si caes al pie de una escalera, subes; si caes en la cabeza de una serpiente, bajas. Para terminar tienes que llegar justo a la casilla 100 (si te pasas, rebotas), y sacar un 6 te da otra tirada. Ganar da 10 🎟️ por cada rival.<br>Tecla: <kbd>Espacio</kbd>.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Golpea al Topo · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔨</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <style>#cv { cursor: none; }</style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div style="position:relative">
+          <canvas id="cv" width="720" height="560"></canvas>
+          <div class="overlay" id="ov"><div><h2></h2><p></p><button class="btn btn-gold btn-big"></button></div></div>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="stats">
+          <div class="stat gold"><small>Puntos</small><b id="score">0</b></div>
+          <div class="stat cyan"><small>Récord</small><b id="best">0</b></div>
+        </div>
+        <h3>Cómo se juega</h3>
+        <small>Tienes 30 segundos para golpear todos los topos que puedas con el ratón o con el dedo. Cada vez salen más rápido.</small>
+        <div class="prize-list" style="display:grid;grid-template-columns:1fr;gap:6px;font-size:.92rem">
+          <span>🟤 Topo normal: <b style="color:var(--green)">+1</b></span>
+          <span>🟡 Topo dorado: <b style="color:var(--gold)">+3</b></span>
+          <span>🦔 Erizo: <b style="color:var(--red)">−3</b> (¡no lo toques!)</span>
+          <span>🔥 Con 8 aciertos seguidos, los puntos valen el doble</span>
+        </div>
+        <h3>Premio</h3>
+        <small>Cada partida cuesta 10 🪙, y ganas 1 🎟️ por cada 2 puntos.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

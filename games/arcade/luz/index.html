@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detén la Luz · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="status">Inserta fichas y para la luz en el JACKPOT</div>
+        <div style="display:flex;justify-content:center"><canvas id="cv" class="portrait" width="620" height="620" style="max-height:74vh"></canvas></div>
+      </div>
+      <aside class="panel">
+        <div class="stat gold" style="text-align:center"><small>Jackpot acumulado</small><b id="jack" style="font-size:2rem">200</b></div>
+        <button class="btn btn-gold btn-big" id="coin">Insertar 10 🪙</button>
+        <button class="btn btn-primary btn-big" id="stop" disabled>⏹ PARAR</button>
+        <h3>Cómo se juega</h3>
+        <small>La luz da vueltas muy rápido. Pulsa <b>PARAR</b> (o <kbd>Espacio</kbd>) para detenerla y gana los tickets de la casilla donde se pare. Si la paras en el <b style="color:var(--gold)">JACKPOT</b>, te llevas el bote acumulado, que crece 5 🎟️ con cada partida de cualquier jugador en este navegador.<br><br>En cada vuelta la luz va un poco más rápido.</small>
+        <h3>Esta sesión</h3>
+        <div class="stats">
+          <div class="stat"><small>Partidas</small><b id="plays">0</b></div>
+          <div class="stat cyan"><small>Tickets</small><b id="won">0</b></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

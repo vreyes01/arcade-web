@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hi-Lo · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⬆️</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <style>
+    .trail { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; min-height: 60px; }
+    .trail .pcard { width: 40px; } .trail .pcard .mid { font-size: 1rem; } .trail .pcard .tl, .trail .pcard .br { font-size: .6rem; }
+    .pot { font-size: 2.2rem; font-weight: 900; color: var(--gold); text-align: center; text-shadow: 0 0 20px rgba(255,210,63,.5); }
+    .hl-btn { font-size: 1.2rem; padding: 18px; display: flex; flex-direction: column; gap: 2px; }
+    .hl-btn small { font-size: .8rem; opacity: .85; }
+  </style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="felt" style="background:radial-gradient(ellipse at 50% 25%, #1f4f8a, #0d2a4f 75%);border-color:#2f64a8">
+        <div class="label">Bote actual</div>
+        <div class="pot" id="pot">0</div>
+        <div class="hand" id="card" style="min-height:190px"></div>
+        <div class="msg-big" id="msg">Apuesta y adivina si la siguiente carta es mayor o menor</div>
+        <div class="btn-row">
+          <button class="btn hl-btn" id="hi" disabled>⬆ MAYOR<small id="hiM">–</small></button>
+          <button class="btn hl-btn" id="lo" disabled>⬇ MENOR<small id="loM">–</small></button>
+        </div>
+        <div class="trail" id="trail"></div>
+      </div>
+      <aside class="panel">
+        <div class="row"><h3>Apuesta</h3>
+          <div class="stepper"><button id="down">−</button><output id="bet">10</output><button id="up">+</button></div>
+        </div>
+        <button class="btn btn-gold btn-big" id="start">Empezar</button>
+        <button class="btn btn-primary btn-big" id="cash" disabled>💰 Cobrar</button>
+        <button class="btn" id="skip" disabled>Saltar carta (quedan 2)</button>
+        <h3>Reglas</h3>
+        <small>El as es la carta más baja y el rey la más alta. Si sale la misma carta, pierdes. Cada acierto multiplica el bote según su probabilidad; cobra cuando quieras antes de fallar.<br>
+          Teclas: <kbd>↑</kbd> mayor, <kbd>↓</kbd> menor y <kbd>C</kbd> cobrar.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="../../../js/core/casino.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

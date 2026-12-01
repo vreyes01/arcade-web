@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Damas · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚫</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <style>
+    #board { grid-template-columns: repeat(8, 1fr); gap: 0; border: 6px solid #5a2e14; border-radius: 10px; overflow: hidden; }
+    #board .sq { border-radius: 0; }
+    #board .light { background: #e9d6b0; cursor: default; }
+    #board .dark { background: #8a5a3c; }
+    #board .sq.can { box-shadow: inset 0 0 0 3px rgba(255,210,63,.55); }
+    #board .sq.hint::after { background: rgba(255,210,63,.75); width: 30%; height: 30%; }
+    .disc.r { background: radial-gradient(circle at 35% 30%, #ff6b81, #b3122f 70%); }
+    .disc.k { background: radial-gradient(circle at 35% 30%, #555, #111 70%); }
+    .disc.king::after { content: "♛"; display: grid; place-items: center; height: 100%; color: #ffd23f; font-size: 1.6em; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+    .disc { display: grid; place-items: center; transition: transform .2s; }
+    .disc.lift { transform: scale(1.12) translateY(-3px); box-shadow: 0 10px 14px rgba(0,0,0,.45); }
+  </style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="status"></div>
+        <div class="scoreline" style="margin-bottom:10px"><span>🔴 <b id="nr">12</b></span><span>⚫ <b id="nk">12</b></span></div>
+        <div class="board-wrap"><div class="bgrid" id="board"></div></div>
+      </div>
+      <aside class="panel">
+        <h3>Modo</h3>
+        <div class="seg" id="mode"><button data-v="ai" class="on">🤖 Contra la IA</button><button data-v="pvp">👥 2 jugadores</button></div>
+        <h3>Dificultad</h3>
+        <div class="seg" id="diff"><button data-v="2">Fácil</button><button data-v="4" class="on">Normal</button><button data-v="6">Difícil</button></div>
+        <button class="btn btn-primary btn-big" id="new">Nueva partida</button>
+        <small>Juegas con las rojas, que avanzan hacia arriba en diagonal. Capturar es obligatorio, y si puedes encadenar saltos, sigues saltando. Al llegar al fondo, la ficha se convierte en dama ♛ y puede moverse también hacia atrás.<br><br>Ganar a la IA da 5, 15 o 40 🎟️.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

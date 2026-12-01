@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keno · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔢</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <style>
+    .kgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+    .kgrid button {
+      aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); color: var(--txt);
+      font-weight: 800; font-size: 1rem; cursor: pointer; transition: transform .1s, background .15s; padding: 0;
+    }
+    .kgrid button:hover { border-color: var(--violet); }
+    .kgrid button.pick { background: var(--violet); border-color: #c6a8ff; }
+    .kgrid button.drawn { background: #3a2f6a; color: var(--muted); }
+    .kgrid button.hit { background: linear-gradient(180deg, #ffe066, #f0a500); color: #2a1800; transform: scale(1.08); box-shadow: 0 0 16px rgba(255,210,63,.7); }
+    .kgrid button.pop { animation: kpop .3s; }
+    @keyframes kpop { 50% { transform: scale(1.25); } }
+    .ktable { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .ktable td { padding: 4px 6px; border-top: 1px solid var(--line); }
+    .ktable td:last-child { text-align: right; color: var(--gold); font-weight: 800; }
+    .ktable tr.hit { background: rgba(255,210,63,.2); }
+    @media (max-width: 560px) { .kgrid { gap: 3px; } .kgrid button { font-size: .75rem; border-radius: 6px; } }
+  </style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="msg">Elige de 1 a 10 números</div>
+        <div class="kgrid" id="grid"></div>
+      </div>
+      <aside class="panel">
+        <div class="stats">
+          <div class="stat"><small>Elegidos</small><b id="nPicks">0</b></div>
+          <div class="stat gold"><small>Aciertos</small><b id="nHits">–</b></div>
+        </div>
+        <div class="row"><h3>Apuesta</h3>
+          <div class="stepper"><button id="down">−</button><output id="bet">10</output><button id="up">+</button></div>
+        </div>
+        <button class="btn btn-gold btn-big" id="play">Sortear</button>
+        <div class="btn-row"><button class="btn" id="quick">🎲 Al azar</button><button class="btn" id="clear">Borrar</button></div>
+        <h3>Premios (× apuesta)</h3>
+        <table class="ktable" id="table"></table>
+        <small>Se sortean 20 de los 80 números. El premio depende de cuántos números elegiste y cuántos aciertas.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="../../../js/core/casino.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

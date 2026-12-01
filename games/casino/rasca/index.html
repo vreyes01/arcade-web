@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rasca y Gana · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <style>#cv { cursor: crosshair; }</style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="msg">Compra una tarjeta para empezar</div>
+        <canvas id="cv" width="600" height="440"></canvas>
+      </div>
+      <aside class="panel">
+        <button class="btn btn-gold btn-big" id="buy">Comprar tarjeta (20 🪙)</button>
+        <button class="btn" id="reveal" disabled>Descubrir todo</button>
+        <h3>Cómo se juega</h3>
+        <small>Raspa las 9 casillas con el ratón o con el dedo. Si encuentras <b>tres cantidades iguales</b>, ganas esa cantidad. Cada tarjeta puede tener como mucho un premio.</small>
+        <h3>Premios posibles</h3>
+        <div class="prize-list" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-weight:700">
+          <span>10 🪙</span><span>20 🪙</span><span>40 🪙</span><span>100 🪙</span><span>200 🪙</span><span>1.000 🪙</span><span style="color:var(--gold)">5.000 🪙</span>
+        </div>
+        <h3>Esta sesión</h3>
+        <div class="stats">
+          <div class="stat"><small>Tarjetas</small><b id="nCards">0</b></div>
+          <div class="stat gold"><small>Ganado</small><b id="won">0</b></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="../../../js/core/casino.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

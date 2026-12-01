@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Air Hockey · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏒</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <style>#cv { cursor: none; }</style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div style="display:flex;justify-content:center">
+          <div style="position:relative">
+            <canvas id="cv" class="portrait" width="480" height="760"></canvas>
+            <div class="overlay" id="ov"><div><h2></h2><p></p><button class="btn btn-gold btn-big"></button></div></div>
+          </div>
+        </div>
+      </div>
+      <aside class="panel">
+        <h3>Modo</h3>
+        <div class="seg" id="mode"><button data-v="ai" class="on">🤖 Contra la IA</button><button data-v="pvp">👥 2 jugadores</button></div>
+        <h3>Dificultad</h3>
+        <div class="seg" id="diff"><button data-v="0.7">Fácil</button><button data-v="1" class="on">Normal</button><button data-v="1.35">Difícil</button></div>
+        <div class="stats">
+          <div class="stat"><small>Tú</small><b id="s1">0</b></div>
+          <div class="stat"><small>Rival</small><b id="s2">0</b></div>
+        </div>
+        <small>Mueve tu mazo (abajo) con el ratón o con el dedo y mete el disco en la portería de arriba. Gana quien llegue antes a 7 goles.<br><br>En modo 2 jugadores, en una pantalla táctil, cada uno controla su mitad de la mesa.<br><br>Cuesta 10 🪙. Ganar a la IA da 15, 30 o 50 🎟️, más 1 🎟️ por cada gol.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

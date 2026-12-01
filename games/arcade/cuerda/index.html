@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corta la Cuerda · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="status"></div>
+        <div class="canvas-wrap" style="display:flex;justify-content:center">
+          <div style="position:relative">
+            <canvas id="cv" class="portrait" width="480" height="720"></canvas>
+            <div class="overlay" id="ov" hidden><div><h2></h2><p></p><button class="btn btn-gold btn-big"></button></div></div>
+          </div>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="row">
+          <h3 id="lvlName">Nivel 1</h3>
+          <button class="btn" id="restart">↻ Reiniciar</button>
+        </div>
+        <h3>Niveles</h3>
+        <div class="levels" id="levels"></div>
+        <h3>Cómo se juega</h3>
+        <small>Desliza el dedo o el ratón sobre una cuerda para cortarla (también puedes hacer clic encima). Lleva el regalo 🎁 hasta la canasta y recoge las ⭐ por el camino.<br><br>
+          Los <b>anclajes punteados</b> lanzan una cuerda nueva cuando el regalo pasa cerca. Evita los pinchos.</small>
+        <h3>Premios</h3>
+        <small>Superar un nivel por primera vez da 10 🎟️, y cada estrella nueva suma 5 🎟️ más. Es gratis: aquí no se gastan fichas.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

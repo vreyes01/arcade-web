@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encaja la Llave · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="status">Inserta fichas para jugar</div>
+        <canvas id="cv" width="640" height="600"></canvas>
+      </div>
+      <aside class="panel">
+        <button class="btn btn-gold btn-big" id="coin">Insertar 30 🪙</button>
+        <button class="btn btn-primary btn-big" id="stop" disabled>⏹ PARAR</button>
+        <h3>Cómo se juega</h3>
+        <small>1. La llave recorre el carril horizontal: pulsa <b>PARAR</b> (o <kbd>Espacio</kbd>) cuando esté bajo la columna que quieres.<br>
+          2. Después sube: pulsa otra vez cuando esté justo a la altura de la cerradura.<br>
+          3. La llave empuja hacia la cerradura. Si encaja, ¡la puerta se abre!</small>
+        <h3>Precisión</h3>
+        <small>Los premios de arriba valen más, pero sus cerraduras son más pequeñas: tienes ±4 px de margen arriba, ±6 px en el centro y ±9 px abajo.</small>
+        <h3>Tus premios</h3>
+        <div class="inventory" id="inventory"></div>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

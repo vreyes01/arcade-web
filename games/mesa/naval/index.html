@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Batalla Naval · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚢</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <style>
+    .seas { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 760px) { .seas { grid-template-columns: 1fr; } }
+    .sea { grid-template-columns: repeat(10, 1fr); gap: 2px; background: #0a2a4f; padding: 6px; border-radius: 12px; border: 2px solid #1f5a9a; }
+    .sea .sq { background: #134a80; border-radius: 3px; font-size: clamp(.6rem, 2vw, 1rem); }
+    #enemy .sq:hover:not(.shot) { background: #1f6ab3; box-shadow: inset 0 0 0 2px var(--gold); }
+    .sea .ship { background: #7a8aa8; }
+    .sea .shot.miss::after { content: ""; width: 26%; height: 26%; border-radius: 50%; background: rgba(255,255,255,.55); }
+    .sea .shot.hit { background: #c2410c; }
+    .sea .shot.hit::after { content: "💥"; font-family: var(--emoji); animation: discPop .3s; }
+    .sea .sunk { background: #5a1010 !important; }
+    .sea .sunk::after { content: "☠" !important; color: #fff; font-family: inherit !important; }
+    .sea-title { text-align: center; font-weight: 800; color: var(--muted); margin-bottom: 6px; letter-spacing: 1px; font-size: .85rem; text-transform: uppercase; }
+    .fleet { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; font-size: .78rem; }
+    .fleet span { padding: 2px 8px; border-radius: 999px; background: var(--bg2); border: 1px solid var(--line); }
+    .fleet span.dead { text-decoration: line-through; opacity: .45; }
+    #enemy.locked .sq { cursor: wait; }
+  </style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="status">Dispara al mar enemigo</div>
+        <div class="seas">
+          <div><div class="sea-title">🎯 Flota enemiga</div><div class="bgrid sea" id="enemy"></div><div class="fleet" id="fleetE"></div></div>
+          <div><div class="sea-title">🛳️ Tu flota</div><div class="bgrid sea" id="mine"></div><div class="fleet" id="fleetM"></div></div>
+        </div>
+      </div>
+      <aside class="panel">
+        <button class="btn btn-primary btn-big" id="new">Nueva partida</button>
+        <button class="btn" id="shuffle">🔀 Recolocar mi flota</button>
+        <div class="stats">
+          <div class="stat"><small>Disparos</small><b id="shots">0</b></div>
+          <div class="stat gold"><small>Precisión</small><b id="acc">–</b></div>
+        </div>
+        <small>Las flotas tienen un portaaviones (5), un acorazado (4), dos cruceros (3) y un destructor (2). Cuando aciertas, vuelves a disparar.<br><br>Ganar da 20 🎟️, más un extra si usas pocos disparos. Solo puedes recolocar tu flota antes del primer disparo.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

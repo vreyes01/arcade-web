@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruleta 3D · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎡</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+  <style>
+    #view { aspect-ratio: 16 / 9; }
+    .result { font-size: 2rem !important; min-width: 70px; text-align: center; }
+    .rt { display: grid; grid-template-columns: 44px repeat(12, 1fr) 44px; grid-template-rows: repeat(3, 40px) 36px 36px; gap: 3px; user-select: none; }
+    .rt .c { position: relative; display: grid; place-items: center; border-radius: 6px; font-weight: 800; color: #fff; cursor: pointer; font-size: .9rem; border: 1px solid rgba(255,255,255,.25); transition: filter .1s; }
+    .rt .c:hover { filter: brightness(1.3); }
+    .rt .red { background: #c81d3a; } .rt .black { background: #1a1a2e; } .rt .green { background: #16a34a; } .rt .out { background: rgba(255,255,255,.08); font-size: .8rem; }
+    .rt .c.win { box-shadow: 0 0 0 3px #ffd23f, 0 0 18px #ffd23f; z-index: 1; }
+    .rt .stake { top: -8px; right: -6px; min-width: 26px; height: 26px; font-size: .62rem; border-width: 2px; }
+    .rt .c.locked { cursor: not-allowed; }
+    @media (max-width: 560px) { .rt { grid-template-columns: 26px repeat(12, 1fr) 30px; grid-template-rows: repeat(3, 30px) 28px 28px; gap: 2px; } .rt .c { font-size: .62rem; } .rt .out { font-size: .55rem; } }
+  </style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="felt">
+        <div class="view3d" id="view">
+          <div class="loading">Cargando la ruleta 3D…</div>
+          <div class="hud"><div id="msg">Haz tus apuestas</div><div class="result" id="res">–</div></div>
+        </div>
+        <div class="rt" id="table"></div>
+      </div>
+      <aside class="panel">
+        <h3>Ficha</h3>
+        <div id="chips"></div>
+        <div class="stats">
+          <div class="stat"><small>Apostado</small><b id="staked">0</b></div>
+          <div class="stat gold"><small>Último premio</small><b id="lastWin">0</b></div>
+        </div>
+        <button class="btn btn-gold btn-big" id="spin">GIRAR</button>
+        <div class="btn-row"><button class="btn" id="clear">Borrar</button><button class="btn" id="repeat">Repetir</button></div>
+        <h3>Últimos números</h3>
+        <div class="history" id="hist"></div>
+        <small>Haz clic en el tapete para apostar y clic derecho para retirar fichas.<br>
+          Pagos: número 35:1, docena o columna 2:1, y rojo/negro, par/impar o mitades 1:1. Si sale el 0, pierden las apuestas exteriores.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="../../../js/core/casino.js?v=4"></script>
+  <script>UI.threeFallback();</script>
+  <script type="module" src="game.js?v=10"></script>
+</body>
+</html>

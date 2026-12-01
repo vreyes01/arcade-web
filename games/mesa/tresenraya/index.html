@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tres en Raya · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❌</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <style>
+    #board { grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 420px; }
+    #board .sq { background: var(--bg2); border: 2px solid var(--line); border-radius: 18px; font-size: clamp(3rem, 12vw, 5.5rem); font-weight: 900; }
+    #board .sq:hover:empty { border-color: var(--violet); }
+    #board .sq.x { color: var(--pink); text-shadow: 0 0 24px var(--pink); }
+    #board .sq.o { color: var(--cyan); text-shadow: 0 0 24px var(--cyan); }
+    #board .sq.win { background: rgba(255,210,63,.18); border-color: var(--gold); animation: pulse 1s infinite; }
+    #board .sq span { animation: discPop .25s; }
+  </style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="stage">
+        <div class="status" id="status"></div>
+        <div class="bgrid" id="board"></div>
+      </div>
+      <aside class="panel">
+        <h3>Modo</h3>
+        <div class="seg" id="mode"><button data-v="facil" class="on">🤖 Fácil</button><button data-v="imposible">🧠 Imposible</button><button data-v="pvp">👥 2 jug.</button></div>
+        <button class="btn btn-primary btn-big" id="new">Nueva partida</button>
+        <div class="stats">
+          <div class="stat"><small>❌ Tú / J1</small><b id="s1">0</b></div>
+          <div class="stat"><small>⭕ IA / J2</small><b id="s2">0</b></div>
+        </div>
+        <small>En modo fácil, ganar da 3 🎟️. A la IA imposible no se le puede ganar, pero si consigues empatar te llevas 3 🎟️. Las partidas se alternan para empezar.</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>

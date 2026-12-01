@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solitario · Neón Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🂡</text></svg>">
+  <link rel="stylesheet" href="../../../css/style.css?v=4">
+  <style>
+    #table { position: relative; width: 100%; touch-action: none; user-select: none; }
+    #table .slot { position: absolute; border: 2px dashed rgba(255,255,255,.25); border-radius: 8px; display: grid; place-items: center; color: rgba(255,255,255,.3); font-size: 1.6rem; }
+    #table .slot.stock { cursor: pointer; }
+    #table .pcard { position: absolute; transition: left .22s ease, top .22s ease; cursor: pointer; }
+    #table .pcard.drag { transition: none; z-index: 999 !important; }
+    #table .pcard.drag .f { box-shadow: 0 14px 28px rgba(0,0,0,.5); }
+    #table .pcard.down { cursor: default; }
+    #table .pcard.deal { animation: none; }
+    #table .pcard.hintc .f { box-shadow: 0 0 0 3px var(--cyan), 0 0 16px var(--cyan); }
+    #table .pcard .tl, #table .pcard .br { font-size: calc(var(--cw) * .2); }
+    #table .pcard .mid { font-size: calc(var(--cw) * .42); }
+  </style>
+</head>
+<body data-root="../../../">
+  <main class="game-page">
+    <div class="game-layout">
+      <div class="felt" style="padding:12px">
+        <div class="status" id="status" style="color:#fff">Ordena las cartas por palo, del as al rey</div>
+        <div id="table"></div>
+      </div>
+      <aside class="panel">
+        <h3>Modo</h3>
+        <div class="seg" id="mode"><button data-v="1" class="on">Robar 1</button><button data-v="3">Robar 3</button></div>
+        <button class="btn btn-primary btn-big" id="new">Nueva partida</button>
+        <div class="btn-row"><button class="btn" id="undo">↶ Deshacer</button><button class="btn" id="hint">💡 Pista</button></div>
+        <button class="btn btn-gold" id="auto" hidden>⚡ Autocompletar</button>
+        <div class="stats">
+          <div class="stat"><small>Movimientos</small><b id="moves">0</b></div>
+          <div class="stat"><small>Tiempo</small><b id="time">0:00</b></div>
+        </div>
+        <small>Arrastra las cartas, o haz clic en una carta para moverla automáticamente al mejor sitio. En las columnas se baja alternando colores, y en las bases se sube por palo empezando por el as.<br><br>Ganar da 30 🎟️ en «Robar 1» y 50 🎟️ en «Robar 3».</small>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../js/core/wallet.js?v=4"></script>
+  <script src="../../../js/core/sound.js?v=4"></script>
+  <script src="../../../js/core/ui.js?v=4"></script>
+  <script src="../../../js/core/fx.js?v=4"></script>
+  <script src="../../../js/core/progress.js?v=4"></script>
+  <script src="../../../js/core/shop.js?v=4"></script>
+  <script src="../../../js/core/casino.js?v=4"></script>
+  <script src="game.js"></script>
+</body>
+</html>
